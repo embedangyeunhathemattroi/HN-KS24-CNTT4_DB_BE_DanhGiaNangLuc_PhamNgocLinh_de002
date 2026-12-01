@@ -13,8 +13,18 @@ public class BookingController {
         this.service = service;
     }
 
+    @GetMapping("/{id}")
+    public BookingDetailResponse getById(@PathVariable Long id) {
+        return service.getById(id);
+    }
+
+    @PostMapping("/{id}/cancel")
+    public BookingResponse cancel(@PathVariable Long id) {
+        return service.cancel(id);
+    }
+
     @PostMapping
-    public ResponseEntity<BookingDetailResponse> create(
+    public ResponseEntity<BookingResponse> create(
             @Valid @RequestBody CreateBookingRequest req) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.create(req));
     }

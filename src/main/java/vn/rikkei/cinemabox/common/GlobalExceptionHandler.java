@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
@@ -72,7 +73,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler({ HttpMessageNotReadableException.class,
-            MethodArgumentTypeMismatchException.class })
+            HttpMediaTypeNotSupportedException.class, MethodArgumentTypeMismatchException.class })
     public ResponseEntity<ApiError> handleBadInput(Exception ex, HttpServletRequest req) {
         return build(HttpStatus.BAD_REQUEST, "BAD_REQUEST",
                 "Đầu vào không hợp lệ", req, List.of());

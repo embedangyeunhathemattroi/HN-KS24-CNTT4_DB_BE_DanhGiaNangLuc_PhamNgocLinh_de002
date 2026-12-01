@@ -5,7 +5,7 @@
 -- lần), doanh_thu (tổng total_amount). Phòng chưa có vé CONFIRMED thì
 -- doanh_thu bằng 0, không để NULL.
 -- • Sắp xếp: doanh_thu giảm dần; bằng nhau thì theo room_name tăng dần
-SELECT r.name AS room_name, COUNT(s.id) AS so_suat,
+SELECT r.name AS room_name, COUNT(DISTINCT s.id) AS so_suat,
        COALESCE(SUM(b.total_amount),0) AS doanh_thu
 FROM rooms r
 LEFT JOIN showtimes s ON s.room_id = r.id

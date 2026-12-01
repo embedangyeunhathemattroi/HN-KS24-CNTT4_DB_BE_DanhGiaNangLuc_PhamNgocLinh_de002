@@ -24,7 +24,29 @@ public class BookingService {
     }
 
     @Transactional
-    public BookingDetailResponse create(CreateBookingRequest req) {
+    public BookingResponse cancel(Long id) {
+        Booking booking = bookings.findByIdForUpdate(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy vé id=" + id));
+        if (!"CONFIRMED".equals(booking.getStatus())) {
+            throw new BusinessException(HttpStatus.CONFLICT,
+                    "INVALID_STATE", "Chỉ có thể huỷ vé đã xác nhận");
+        }
+        Showtime showtime = showtimes.findByIdForUpdate(booking.getShowtime().getId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy suất chiếu"));
+        showtime.setAvailableSeats(showtime.getAvailableSeats() + booking.getQuantity());
+        booking.setStatus("CANCELLED");
+        return BookingResponse.from(booking);
+    }
+
+    @Transactional(readOnly = true)
+    public BookingDetailResponse getById(Long id) {
+        Booking booking = bookings.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy vé id=" + id));
+        return BookingDetailResponse.from(booking);
+    }
+
+    @Transactional
+    public BookingResponse create(CreateBookingRequest req) {
         Customer c = customers.findById(req.customerId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy khách " + req.customerId()));
         Showtime s = showtimes.findByIdForUpdate(req.showtimeId())
@@ -35,7 +57,7 @@ public class BookingService {
                     "NOT_ENOUGH_SEATS", "Không đủ ghế");
         long amount = s.getPrice() * qty;
         if ("GOLD".equals(c.getMemberLevel()))
-            amount = amount * 9 / 10;
+            amount = (amount / 10) * 9 + (amount % 10) * 9 / 10;
         s.setAvailableSeats(s.getAvailableSeats() - qty);
         String ref = payment.charge(c.getId(), amount);
         Booking b = new Booking();
@@ -45,6 +67,6 @@ public class BookingService {
         b.setTotalAmount(amount);
         b.setStatus("CONFIRMED");
         b.setPaymentRef(ref);
-        return BookingDetailResponse.from(bookings.save(b));
+        return BookingResponse.from(bookings.save(b));
     }
 }

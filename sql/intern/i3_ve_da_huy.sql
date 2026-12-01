@@ -4,9 +4,10 @@
 -- • Cột kết quả: booking_id, full_name, email, title (tên phim), created_at
 -- (thời điểm đặt vé).
 -- • Sắp xếp: vé đặt gần nhất trước (created_at giảm dần).
-SELECT b.booking_id, c.full_name, c.email, m.title, b.created_at
+SELECT b.id AS booking_id, c.full_name, c.email, m.title, b.created_at
 FROM bookings b
-JOIN customers c ON b.customer_id = c.customer_id
-JOIN movies m ON b.movie_id = m.movie_id
+JOIN customers c ON b.customer_id = c.id
+JOIN showtimes s ON b.showtime_id = s.id
+JOIN movies m ON s.movie_id = m.id
 WHERE b.status = 'CANCELLED'
 ORDER BY b.created_at DESC;

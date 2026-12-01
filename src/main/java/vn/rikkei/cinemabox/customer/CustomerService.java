@@ -38,7 +38,11 @@ public class CustomerService {
         if (page < 0 || size < 1 || size > 20)
             throw new BusinessException(HttpStatus.BAD_REQUEST,
                     "BAD_REQUEST", "page hoặc size không hợp lệ");
+        if ((long) page * size > Integer.MAX_VALUE) {
+            return PageResponse.from(new PageImpl<CustomerResponse>(java.util.List.of(),
+                    PageRequest.of(page, size), repo.count()));
+        }
         return PageResponse.from(repo.findAll(PageRequest.of(page, size,
-                Sort.by("id").ascending())).map(CustomerResponse::from));
+                Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")))).map(CustomerResponse::from));
     }
 }
