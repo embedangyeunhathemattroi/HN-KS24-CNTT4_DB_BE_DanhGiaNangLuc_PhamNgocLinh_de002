@@ -1,4 +1,14 @@
 package vn.rikkei.cinemabox.common;
 
-public class BusinessException {
+import org.springframework.http.HttpStatus;
+
+public class BusinessException extends RuntimeException {
+    public final HttpStatus status;
+    public final String error;
+
+    public BusinessException(HttpStatus status, String error, String message) {
+        super(message);
+        this.status = status;
+        this.error = error;
+    }
 }

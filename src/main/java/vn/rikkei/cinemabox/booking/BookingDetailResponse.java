@@ -10,5 +10,6 @@ public record BookingDetailResponse(Long id, Long customerId, Long showtimeId,
         return new BookingDetailResponse(b.getId(), b.getCustomer().getId(),
                 b.getShowtime().getId(), b.getQuantity(), b.getTotalAmount(),
                 b.getStatus(), b.getPaymentRef(), b.getCreatedAt());
+
     }
 }
